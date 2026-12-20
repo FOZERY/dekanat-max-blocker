@@ -1,0 +1,7 @@
+#modal.modal:has(a[href*="/auth/max"]),
+.modal:has(a[href*="/auth/max"]) {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
