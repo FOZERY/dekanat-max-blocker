@@ -1,14 +1,13 @@
 {
   "manifest_version": 3,
   "name": "Dekanat BSU MAX Blocker",
-  "version": "1.1.2",
-  "description": "Скрывает окно входа через MAX на dekanat.bsuedu.ru и pegas.bsuedu.ru.",
+  "version": "1.2.0",
+  "description": "Скрывает окно входа через MAX на сайтах bsuedu.ru.",
   "content_scripts": [
     {
       "matches": [
-        "https://dekanat.bsuedu.ru/*",
-        "http://dekanat.bsuedu.ru/*",
-        "https://pegas.bsuedu.ru/*"
+        "https://*.bsuedu.ru/*",
+        "http://*.bsuedu.ru/*"
       ],
       "css": ["hide-max-modal.css"],
       "js": ["content.js"],
