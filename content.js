@@ -1,79 +1,44 @@
 (() => {
-  const MAX_LINK_SELECTOR = 'a[href*="/auth/max"]';
-  const MODAL_SELECTOR = '#modal, .modal';
+  const TITLE = 'вход через мессенджер max';
+  const SELECTOR = '#modal, .modal, [role="dialog"], dialog, .yui3-widget';
 
-  function isMaxModal(el) {
-    if (!(el instanceof Element)) return false;
-    if (!el.matches(MODAL_SELECTOR)) return false;
-    if (el.querySelector(MAX_LINK_SELECTOR)) return true;
-
-    const text = (el.textContent || '').toLowerCase();
-    return text.includes('мессенджер max') && text.includes('привязать');
+  function dismiss(el) {
+    if (!el.isConnected || el.dataset.maxBlockerHandled) return;
+    el.dataset.maxBlockerHandled = 'true';
+    const close = el.querySelector('[data-action="hide"], [data-dismiss="modal"], [aria-label="Закрыть"], .close, .yui3-widget-hd .yui3-button');
+    if (close) close.click();
+    else el.remove();
   }
 
-  function removeMaxModals(root = document) {
-    let removed = false;
-
-    if (root instanceof Element) {
-      const ancestor = root.closest(MODAL_SELECTOR);
-      if (ancestor && isMaxModal(ancestor)) {
-        dismissModal(ancestor);
-        removed = true;
-      } else if (isMaxModal(root)) {
-        dismissModal(root);
-        removed = true;
-      }
+  function scan() {
+    for (const el of document.querySelectorAll(SELECTOR)) {
+      const text = (el.textContent || '').toLowerCase();
+      if (text.includes(TITLE) && text.includes('привязать')) dismiss(el);
     }
 
-    if (!removed && root && typeof root.querySelectorAll === 'function') {
-      for (const el of root.querySelectorAll(MODAL_SELECTOR)) {
-        if (isMaxModal(el)) {
-          dismissModal(el);
-          removed = true;
+    for (const title of document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role="heading"], div, span')) {
+      if (!(title.textContent || '').toLowerCase().includes(TITLE)) continue;
+      if (Array.from(title.children).some(child => (child.textContent || '').toLowerCase().includes(TITLE))) continue;
+      let el = title.parentElement;
+      while (el && el !== document.body) {
+        const text = (el.textContent || '').toLowerCase();
+        if (text.includes('привязать')) {
+          dismiss(el);
+          break;
         }
+        el = el.parentElement;
       }
-    }
-
-    if (removed) {
-      if (document.body && document.body.style.overflow === 'hidden') {
-        document.body.style.overflow = '';
-      }
-      if (document.documentElement && document.documentElement.style.overflow === 'hidden') {
-        document.documentElement.style.overflow = '';
-      }
-    }
-
-    return removed;
-  }
-
-  function dismissModal(el) {
-    const close = el.querySelector('[data-action="hide"]');
-    if (close && el.matches('[data-region="modal-container"]')) {
-      close.click();
-    } else {
-      el.remove();
     }
   }
 
-  removeMaxModals(document);
-
-  const observer = new MutationObserver((mutations) => {
-    for (const mutation of mutations) {
-      for (const node of mutation.addedNodes) {
-        if (node.nodeType !== Node.ELEMENT_NODE) continue;
-        removeMaxModals(node);
-      }
-    }
-  });
-
-  if (document.documentElement) {
-    observer.observe(document.documentElement, {
-      childList: true,
-      subtree: true,
-    });
+  let pending = false;
+  function scheduleScan() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; scan(); });
   }
 
-  document.addEventListener('DOMContentLoaded', () => removeMaxModals(document), {
-    once: true,
-  });
+  new MutationObserver(scheduleScan).observe(document, { childList: true, subtree: true, characterData: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', scheduleScan, { once: true });
+  else scheduleScan();
 })();
