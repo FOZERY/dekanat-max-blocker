@@ -17,10 +17,10 @@
     if (root instanceof Element) {
       const ancestor = root.closest(MODAL_SELECTOR);
       if (ancestor && isMaxModal(ancestor)) {
-        ancestor.remove();
+        dismissModal(ancestor);
         removed = true;
       } else if (isMaxModal(root)) {
-        root.remove();
+        dismissModal(root);
         removed = true;
       }
     }
@@ -28,7 +28,7 @@
     if (!removed && root && typeof root.querySelectorAll === 'function') {
       for (const el of root.querySelectorAll(MODAL_SELECTOR)) {
         if (isMaxModal(el)) {
-          el.remove();
+          dismissModal(el);
           removed = true;
         }
       }
@@ -44,6 +44,15 @@
     }
 
     return removed;
+  }
+
+  function dismissModal(el) {
+    const close = el.querySelector('[data-action="hide"]');
+    if (close && el.matches('[data-region="modal-container"]')) {
+      close.click();
+    } else {
+      el.remove();
+    }
   }
 
   removeMaxModals(document);
