@@ -1,13 +1,14 @@
 {
   "manifest_version": 3,
   "name": "Dekanat BSU MAX Blocker",
-  "version": "1.0.0",
-  "description": "Скрывает и удаляет модальное окно входа через мессенджер MAX на dekanat.bsuedu.ru.",
+  "version": "1.1.0",
+  "description": "Скрывает окно входа через MAX на dekanat.bsuedu.ru и pegas.bsuedu.ru.",
   "content_scripts": [
     {
       "matches": [
         "https://dekanat.bsuedu.ru/*",
-        "http://dekanat.bsuedu.ru/*"
+        "http://dekanat.bsuedu.ru/*",
+        "https://pegas.bsuedu.ru/*"
       ],
       "css": ["hide-max-modal.css"],
       "js": ["content.js"],
