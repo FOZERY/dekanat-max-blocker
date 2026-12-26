@@ -26,8 +26,8 @@
       const styles = Array.from(root.querySelectorAll('style'), style => style.textContent).join('');
       const marker = 'iVBORw0KGgoAAAANSUhEUgAACCAAAAM0CAYAAABgFsGhAAEAAElEQVR42uzdd7QkRdmA8WeXJWcQCaIE5QXEQFDMiJGgIAIqBkAUFXPAjDmiIILhQzBhBgQEQQFBxIQIKmACXkEkKDnntPv90b26zM7s3umamTvh+Z1zD+zMdKjq6uqq6goz5syZgyRJkiRJkiRJkiRJ';
       const dialog = root.querySelector('dialog');
-      if (dialog && styles.includes(marker)) {
-        dialog.close();
+      if (styles.includes(marker)) {
+        if (dialog) dialog.close();
         root.host.remove();
         return;
       }
